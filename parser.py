@@ -40,7 +40,7 @@ for i in range(len(lines)):
         if w.startswith("R(") and (not w.endswith(")") or w == "R()"):
             print(f"Error: Invalid angle gate '{w}' at line {i+1} (use R(pi/4))")
             sys.exit(1)
-    if words[0] == "INITIALIZE":
+    if words[0] == "INITIALIZE" or words[0] == "INITIALIZER":
         if len(words) == 2:
             args = words[1:]
 
@@ -127,3 +127,4 @@ for i in range(len(lines)):
 
 
 
+print (Instructions)
