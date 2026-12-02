@@ -9,8 +9,8 @@ from PySide6.QtWidgets import (
     QLabel, QToolBar, QSplitter
 )
 
-# Parser file, looked up next to this IDE file. Change the name if yours differs.
-PARSER_PATH = Path(__file__).resolve().parent / "parser.py"
+
+MAIN_PATH = Path(__file__).resolve().parent / "main.py"
 
 
 class QuantumIDE(QMainWindow):
@@ -20,7 +20,7 @@ class QuantumIDE(QMainWindow):
         self.resize(1100, 700)
 
         self.current_file = None
-        self.interpreter = PARSER_PATH
+        self.interpreter = MAIN_PATH
         self.process = None
 
         self.setStyleSheet("""
@@ -166,8 +166,8 @@ class QuantumIDE(QMainWindow):
 
         if not Path(self.interpreter).exists():
             QMessageBox.critical(
-                self, "Parser not found",
-                f"Could not find the parser at:\n{self.interpreter}"
+                self, "Main runner not found",
+                f"Could not find the main script at:\n{self.interpreter}"
             )
             return
 

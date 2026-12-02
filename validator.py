@@ -1,7 +1,6 @@
 from dataclasses import dataclass
+from errors import QasmError
 
-class QasmError(Exception):
-    pass
 @dataclass
 class SubRegister:
     parentReg: str
@@ -76,7 +75,7 @@ class SymbolTable:
         if op=="APPLY":
             gate, reg = args
             if not self.name_found(reg):
-                raise QasmError(f"Register '{reg}' doee not exist")
+                raise QasmError(f"Register '{reg}' does not exist")
             # Person 2's gate validation goes here
             if gate_checker is not None:  
                 gate_checker(gate, self.get_size(reg))
