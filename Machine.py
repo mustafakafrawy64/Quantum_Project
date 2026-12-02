@@ -49,6 +49,19 @@ def basis_state(bits):
     return state
 
 
+
+def get_subregister_state(m, root, offset, count):
+    state = m.registers[root]
+    n = int(np.log2(len(state)))
+    tensor_state = state.reshape([2] * n)
+    selected = list(range(offset, offset + count))
+    remaining = [i for i in range(n) if i not in selected]
+    reordered = np.transpose(tensor_state, selected + remaining)
+    matrix = reordered.reshape(2 ** count, -1)
+    
+    return matrix @ matrix.conj().T
+
+
 # ---------------- INITIALIZE ----------------
 
 def exec_initialize(m, ins):
@@ -154,6 +167,13 @@ def exec_select(m, ins):
         offset=absolute_offset,
         count=count
     )
+
+    sub_state = get_subregister_state(
+        m, root, absolute_offset, count
+    )
+
+    print(f"SubRegister {name} state:")
+    print(sub_state)
 
 
 # ---------------- MACROS ----------------
