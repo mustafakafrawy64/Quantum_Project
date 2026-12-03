@@ -2,7 +2,7 @@ import math
 import numpy as np
 from errors import QasmError
 
-MAX_QUBITS = 10
+MAX_QUBITS = 20
 
 #Base gates
 def hadamard():
