@@ -6,7 +6,7 @@ from errors import QasmError
 from Operators import checkOperatorInstruction
 
 
-MAX_QUBITS = 20
+MAX_QUBITS = 10
 
 
 @dataclass
@@ -20,6 +20,8 @@ class Machine:
         self.registers = {}
         self.subregisters = {}
         self.operators = {}
+        self.rng = np.random.default_rng()
+        self.results = {}
 
 # ---------------- BIT HELPERS ----------------
 
@@ -60,6 +62,21 @@ def get_subregister_state(m, root, offset, count):
     matrix = reordered.reshape(2 ** count, -1)
     
     return matrix @ matrix.conj().T
+
+
+def update_and_print_state(m, root, new_state):
+    def snapshot():
+        states = {root: m.registers[root]}
+        for name, sub in m.subregisters.items():
+            if sub.root == root:
+                states[name] = get_subregister_state(m, root, sub.offset, sub.count)
+        return states
+
+    before = snapshot()
+    m.registers[root] = new_state
+    for name, after in snapshot().items():
+        if not np.allclose(before[name], after):
+            print(f"{name} state: {after}")
 
 
 # ---------------- INITIALIZE ----------------

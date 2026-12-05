@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from errors import QasmError
-
+from Machine import MAX_QUBITS
 @dataclass
 class SubRegister:
     parentReg: str
@@ -30,11 +30,17 @@ class SymbolTable:
         else:
             raise QasmError(f"Register '{name}' does not exist")
     def add_register(self, name, size=8):
-        if self.name_found(name):
+        if name in self.subregisters:
             raise QasmError(f"Name '{name}' is already used")
-        if size < 1:
-            raise QasmError("Register size must be at least 1")
+        if size < 1 or size > MAX_QUBITS:
+            raise QasmError(f"Register size must be between 1 and {MAX_QUBITS} qubits inclusive ")
         self.registers[name] = size
+        invalid_parents = {name}
+        for sub_name, sub in list(self.subregisters.items()):
+            if sub.parentReg in invalid_parents:
+                invalid_parents.add(sub_name)
+                del self.subregisters[sub_name]
+
     def add_subregister(self, name, parent, offset, count):
         if self.name_found(name):
             raise QasmError(f"Name '{name}' is already used")

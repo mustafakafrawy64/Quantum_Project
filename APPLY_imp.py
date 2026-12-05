@@ -2,7 +2,7 @@
 import numpy as np
 from errors import QasmError
 from Operators import getOperator, isUnitary, numQubits
-from Machine import resolve
+from Machine import resolve, update_and_print_state
 
 
 
@@ -74,6 +74,4 @@ def ExecApply(m, ins):
     if not np.isclose(probability, 1.0):
         raise QasmError("state is not normalized.", line)
 
-    m.registers[root] = new_state #Update original register
-
-    print(new_state)
+    update_and_print_state(m, root, new_state)

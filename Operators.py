@@ -2,7 +2,7 @@ import math
 import numpy as np
 from errors import QasmError
 
-MAX_QUBITS = 20
+MAX_QUBITS = 10
 
 #Base gates
 def hadamard():
@@ -24,12 +24,14 @@ def identity(n):
 
 
 # Helper functions
-def isPowerOfTwo(n):
+"""def isPowerOfTwo(n):
     if n < 2:
         return False
     while n % 2 == 0:
         n = n // 2
-    return n == 1
+    return n == 1"""
+def isPowerOfTwo(n): # optimized check
+    return n > 1 and (n & (n - 1)) == 0
 
 def isUnitary(U):
     # U lazem yob2a square with size 2^k and U * Udagger = I
@@ -86,6 +88,8 @@ def parseAngle(text, line_no=None): #ta7wel el ay 7aga gowa el R(...) le numbers
             if divisor == 0:
                 raise QasmError("Division by zero in angle.", line_no)
             result = result / divisor
+    if not math.isfinite(result):
+        raise QasmError("Angle must be finite.", line_no)
 
     return sign * result
 
@@ -118,7 +122,7 @@ def getOperator(name, table, line_no=None):
         if not isPowerOfTwo(n) or n > 2 ** MAX_QUBITS:
             raise QasmError(
                 f"'{name}' is not valid the number in I<n> is the matrix size "
-                f"and must be multiple of 2 up to {2 ** MAX_QUBITS}.", line_no)
+                f"and must be power of 2 up to {2 ** MAX_QUBITS}.", line_no)
         return identity(n)
 
     if checkAngleName(key):

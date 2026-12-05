@@ -7,7 +7,7 @@ from errors import QasmError, ParseError
 def fix_angles(line):
     return re.sub(
         r"\(([^)]*)\)",
-        lambda m: "(" + m.group(1).replace(" ", "") + ")",
+        lambda m: "(" + re.sub(r"\s*([*/+-])\s*", r"\1", m.group(1).strip()) + ")",
         line
     )
 
