@@ -1,0 +1,62 @@
+input 1
+ 
+INITIALIZER R 2
+U TENSOR H H
+APPLY U R
+MEASURE R RES
+
+output
+ 
+|R> = 0.5|00>+0.5|01>+0.5|10>+0.5|11>
+|R> = |11>
+Res = 11
+
+and 
+|R> = 0.5|00>+0.5|01>+0.5|10>+0.5|11>
+|R> = |10>
+Res = 10
+
+=========================================
+
+input 2
+
+INITIALIZE R 2
+U TENSOR H H
+APPLY U R
+MEASURE R RES
+
+output
+
+|R> = 0.5|00>+0.5|01>+0.5|10>+0.5|11>
+|R> = |01>
+Res = 01
+
+|R> = 0.5|00>+0.5|01>+0.5|10>+0.5|11>
+|R> = |11>
+Res = 11
+
+=========================================
+
+input 3
+
+INITIALIZE R 2
+U1 TENSOR H I2
+APPLY U1 R
+SELECT S1 R 0 1
+MEASURE S1 RES
+APPLY CNOT R
+MEASURE R RES
+
+output
+
+|R> = 0.707107|00>+0.707107|10>
+SubRegister S1 state:
+[[0.5+0.j 0.5+0.j]
+ [0.5+0.j 0.5+0.j]]
+|R> = |10>
+SubRegister S1 state:
+[[0.+0.j 0.+0.j]
+ [0.+0.j 1.+0.j]]
+Res = 1
+|R> = |11>
+Res = 11
