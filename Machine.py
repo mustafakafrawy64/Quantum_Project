@@ -64,19 +64,52 @@ def get_subregister_state(m, root, offset, count):
     return matrix @ matrix.conj().T
 
 
+
+
 def update_and_print_state(m, root, new_state):
     def snapshot():
-        states = {root: m.registers[root]}
+        states = {root: m.registers[root].copy()}
+
         for name, sub in m.subregisters.items():
             if sub.root == root:
-                states[name] = get_subregister_state(m, root, sub.offset, sub.count)
+                states[name] = get_subregister_state(
+                    m, root, sub.offset, sub.count
+                ).copy()
+
         return states
 
+    def format_state(state):
+        n = int(np.log2(len(state)))
+        terms = []
+
+        for i, amplitude in enumerate(state):
+            if abs(amplitude) < 1e-10:
+                continue
+
+            bits = format(i, f"0{n}b")
+            real = amplitude.real
+
+            if abs(amplitude.imag) > 1e-10:
+                coefficient = f"({amplitude})"
+            elif np.isclose(real, 1):
+                coefficient = ""
+            elif np.isclose(real, -1):
+                coefficient = "-"
+            else:
+                coefficient = f"{real:g}"
+
+            terms.append(f"{coefficient}|{bits}>")
+
+        return "+".join(terms) or "0"
+
     before = snapshot()
-    m.registers[root] = new_state
-    for name, after in snapshot().items():
+    m.registers[root] = new_state.copy()
+    after_states = snapshot()
+
+    for name, after in after_states.items():
         if not np.allclose(before[name], after):
-            print(f"{name} state: {after}")
+            print(f"|{name}> = {format_state(after)}")
+
 
 
 # ---------------- INITIALIZE ----------------
@@ -131,7 +164,7 @@ def exec_initialize(m, ins):
     for sub_name in old_subregisters:
         del m.subregisters[sub_name]
 
-    print(state)
+    # print(state)
 
 
 # ---------------- SELECT / RESOLVE ----------------
