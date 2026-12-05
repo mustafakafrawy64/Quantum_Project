@@ -66,6 +66,7 @@ def get_subregister_state(m, root, offset, count):
 
 
 
+
 def update_and_print_state(m, root, new_state):
     def snapshot():
         states = {root: m.registers[root].copy()}
@@ -108,7 +109,11 @@ def update_and_print_state(m, root, new_state):
 
     for name, after in after_states.items():
         if not np.allclose(before[name], after):
-            print(f"|{name}> = {format_state(after)}")
+            if name == root:
+                print(f"|{name}> = {format_state(after)}")
+            else:
+                print(f"SubRegister {name} state:")
+                print(after)
 
 
 
